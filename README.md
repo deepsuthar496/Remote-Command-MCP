@@ -2,6 +2,10 @@
 
 A Model Context Protocol (MCP) server that enables remote command execution across different operating systems. This server provides a unified interface to execute shell commands, automatically handling platform-specific differences between Windows and Unix-like systems.
 
+<a href="https://glama.ai/mcp/servers/@deepsuthar496/Remote-Command-MCP">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@deepsuthar496/Remote-Command-MCP/badge" alt="Remote Command Server MCP server" />
+</a>
+
 ## Features
 
 - Cross-platform command execution
