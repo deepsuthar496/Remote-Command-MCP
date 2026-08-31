@@ -27,17 +27,25 @@ const isValidExecArgs = (args: any): args is ExecCommandArgs =>
   (args.cwd === undefined || typeof args.cwd === 'string');
 
 // Basic command sanitization
+// HARDENED (was CWE-184 theater blacklist that stripped only ';' and '||'):
+// Now REJECTS any command containing shell chaining / substitution / redirection
+// operators beyond the single pipe '|' the server explicitly supports. A caller
+// who reaches execute_remote_command can no longer chain ('&&'), substitute
+// ('$(...)', backticks), newline-inject, or redirect (">", "<") — each of which
+// previously survived sanitization and executed via /bin/sh -c (issue #3).
 const sanitizeCommand = (command: string): string => {
   // Remove any null bytes that could be used for command injection
   command = command.replace(/\0/g, '');
-  
-  // Only remove malicious command chaining while preserving pipes
-  if (isWindows) {
-    command = command.replace(/\|\|/g, '');  // Remove OR operator but keep pipes
-  } else {
-    command = command.replace(/;/g, '').replace(/\|\|/g, '');  // Remove semicolon and OR operator
+
+  // Shell chaining / injection operators to reject outright (before any handling).
+  const ILLEGAL = /(&&|\|\||;|&|\$\(|`|\r|\n|>|<|\{|\})/;
+  if (ILLEGAL.test(command)) {
+    throw new Error(
+      'Command rejected: contains shell chaining/substitution/redirection that could ' +
+      'enable command injection. Only single-pipe (' + "'" + '|' + "'" + ') simple commands are allowed.'
+    );
   }
-  
+
   return command;
 };
 
